@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MailROI — Direct Mail ROI Calculator for Small Businesses</title>
+<meta name="description" content="Free direct mail ROI calculator. Estimate cost, response rate, revenue, and profit for your next postcard or flyer campaign in under 60 seconds." />
+<meta name="theme-color" content="#0b0d14" />
+<style>
+  :root {
+    --bg: #0b0d14;
+    --bg-2: #11141d;
+    --panel: #161a26;
+    --panel-2: #1c2130;
+    --border: #262b3d;
+    --text: #e8ecf5;
+    --text-dim: #9aa3b8;
+    --text-mute: #6b7388;
+    --accent: #ff6b35;
+    --accent-2: #ffb86b;
+    --good: #4ade80;
+    --bad: #f87171;
+    --warn: #facc15;
+    --link: #7aa2ff;
+    --shadow: 0 18px 40px -22px rgba(0,0,0,.7);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; line-height: 1.5; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 22px 60px; }
+
+  /* Header */
+  header.top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 22px; border-bottom: 1px solid var(--border); margin-bottom: 28px;
+    flex-wrap: wrap; gap: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+    display: grid; place-items: center; font-weight: 800; color: #1a0f08; font-size: 17px;
+    box-shadow: 0 6px 18px -6px rgba(255,107,53,.5);
+  }
+  .brand-name { font-weight: 700; letter-spacing: -.01em; font-size: 18px; }
+  .brand-sub { color: var(--text-mute); font-size: 12px; margin-top: 1px; }
+  .topnav { display: flex; gap: 18px; align-items: center; font-size: 14px; color: var(--text-dim); }
+  .topnav a { color: var(--text-dim); }
+  .badge { background: var(--panel-2); border: 1px solid var(--border); color: var(--text-dim); padding: 4px 10px; border-radius: 999px; font-size: 12px; }
+
+  /* Hero */
+  .hero { text-align: center; padding: 16px 0 30px; }
+  .hero h1 {
+    font-size: clamp(28px, 4.4vw, 44px); line-height: 1.1; margin: 0 0 14px;
+    font-weight: 800; letter-spacing: -.025em;
+    background: linear-gradient(180deg, #fff 0%, #b9c2d8 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p { font-size: 17px; color: var(--text-dim); max-width: 620px; margin: 0 auto; }
+  .hero-meta { margin-top: 18px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .pill { background: var(--panel); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 12.5px; color: var(--text-dim); }
+  .pill b { color: var(--text); font-weight: 600; }
+
+  /* Layout */
+  .grid {
+    display: grid; grid-template-columns: 1.05fr 1fr; gap: 22px; margin-top: 28px;
+  }
+  @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 22px; box-shadow: var(--shadow);
+  }
+  .card h2 { margin: 0 0 4px; font-size: 17px; letter-spacing: -.01em; }
+  .card .sub { color: var(--text-mute); font-size: 13px; margin-bottom: 18px; }
+
+  /* Form */
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 13px; color: var(--text-dim); margin-bottom: 6px; font-weight: 500;
+  }
+  .field label .hint { color: var(--text-mute); font-size: 11.5px; font-weight: 400; }
+  .field input, .field select {
+    width: 100%; background: var(--bg-2); border: 1px solid var(--border); color: var(--text);
+    padding: 11px 13px; border-radius: 10px; font-size: 15px; font-family: inherit;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255,107,53,.18); }
+  .field input::placeholder { color: var(--text-mute); }
+  .field .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .input-prefix { position: relative; }
+  .input-prefix .pfx { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-mute); font-size: 14px; pointer-events: none; }
+  .input-prefix input { padding-left: 26px; }
+
+  .toggle-row { display: flex; gap: 8px; background: var(--bg-2); border: 1px solid var(--border); padding: 4px; border-radius: 10px; }
+  .toggle-row button {
+    flex: 1; background: transparent; border: none; color: var(--text-dim); cursor: pointer;
+    padding: 8px 6px; font-size: 13px; border-radius: 7px; font-family: inherit; font-weight: 500;
+    transition: all .15s;
+  }
+  .toggle-row button.active { background: var(--panel-2); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+
+  .help-detail {
+    font-size: 12px; color: var(--text-mute); margin-top: 4px;
+  }
+
+  /* Results */
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+  .kpi {
+    background: var(--bg-2); border: 1px solid var(--border); border-radius: 11px;
+    padding: 14px 16px;
+  }
+  .kpi .label { font-size: 11.5px; color: var(--text-mute); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+  .kpi .value { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+  .kpi .delta { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+  .kpi.hero-kpi { grid-column: 1 / -1; background: linear-gradient(135deg, rgba(255,107,53,.12) 0%, rgba(255,184,107,.05) 100%); border-color: rgba(255,107,53,.3); }
+  .kpi.hero-kpi .value { font-size: 30px; }
+  .kpi .value.good { color: var(--good); }
+  .kpi .value.bad { color: var(--bad); }
+
+  .breakdown { background: var(--bg-2); border: 1px solid var(--border); border-radius: 11px; padding: 14px 16px; margin-top: 6px; }
+  .breakdown h3 { margin: 0 0 10px; font-size: 13px; color: var(--text-dim); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+  .breakdown table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .breakdown td { padding: 6px 0; border-bottom: 1px solid var(--border); color: var(--text-dim); }
+  .breakdown tr:last-child td { border-bottom: none; padding-top: 10px; font-weight: 700; color: var(--text); border-top: 1px solid var(--border); }
+  .breakdown td:last-child { text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
+  .breakdown tr:last-child td:last-child { color: var(--accent-2); }
+
+  .insight {
+    margin-top: 16px; padding: 14px 16px; border-radius: 11px;
+    background: var(--bg-2); border-left: 3px solid var(--accent);
+    font-size: 14px; line-height: 1.55; color: var(--text-dim);
+  }
+  .insight b { color: var(--text); font-weight: 600; }
+  .insight.good { border-left-color: var(--good); }
+  .insight.bad { border-left-color: var(--bad); }
+  .insight.warn { border-left-color: var(--warn); }
+
+  /* CTA / lead capture */
+  .lead {
+    margin-top: 22px; padding: 22px; background: linear-gradient(135deg, var(--panel-2) 0%, var(--panel) 100%);
+    border: 1px solid var(--border); border-radius: var(--radius);
+  }
+  .lead h3 { margin: 0 0 6px; font-size: 16px; }
+  .lead p { margin: 0 0 14px; color: var(--text-dim); font-size: 14px; }
+  .lead form { display: flex; gap: 8px; flex-wrap: wrap; }
+  .lead input { flex: 1; min-width: 200px; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 11px 13px; border-radius: 10px; font-size: 14px; }
+  .lead input:focus { outline: none; border-color: var(--accent); }
+  .lead button {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #1a0f08; border: none; padding: 11px 20px; border-radius: 10px;
+    font-weight: 700; cursor: pointer; font-size: 14px; font-family: inherit;
+    transition: transform .1s, box-shadow .15s;
+  }
+  .lead button:hover { transform: translateY(-1px); box-shadow: 0 8px 22px -8px rgba(255,107,53,.5); }
+  .lead .ok { color: var(--good); font-size: 14px; margin-top: 8px; }
+
+  /* Action buttons */
+  .actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .btn {
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+    padding: 9px 14px; border-radius: 9px; cursor: pointer; font-size: 13.5px;
+    font-family: inherit; font-weight: 500; transition: all .15s;
+  }
+  .btn:hover { background: var(--border); }
+  .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #1a0f08; border-color: transparent; font-weight: 700; }
+  .btn.primary:hover { transform: translateY(-1px); }
+
+  /* FAQ */
+  .faq { margin-top: 48px; }
+  .faq h2 { font-size: 22px; margin: 0 0 18px; letter-spacing: -.02em; }
+  .faq details { background: var(--panel); border: 1px solid var(--border); border-radius: 11px; padding: 14px 18px; margin-bottom: 10px; }
+  .faq details[open] { background: var(--panel-2); }
+  .faq summary { cursor: pointer; font-weight: 600; font-size: 15px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: '+'; float: right; color: var(--text-mute); transition: transform .2s; font-weight: 400; font-size: 18px; line-height: 1; }
+  .faq details[open] summary::after { content: '−'; }
+  .faq p { color: var(--text-dim); font-size: 14.5px; margin: 10px 0 0; line-height: 1.6; }
+
+  /* Footer */
+  footer { margin-top: 50px; padding-top: 22px; border-top: 1px solid var(--border); text-align: center; color: var(--text-mute); font-size: 13px; }
+  footer a { color: var(--text-dim); }
+  .built-by { margin-top: 6px; }
+
+  /* Subtle entrance */
+  .card, .lead { animation: fadeIn .4s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo">M</div>
+      <div>
+        <div class="brand-name">MailROI</div>
+        <div class="brand-sub">Direct mail math, done right.</div>
+      </div>
+    </div>
+    <div class="topnav">
+      <span class="badge">Free · No signup required</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Will direct mail actually pay off for you?</h1>
+    <p>Plug in your numbers. Get an honest projection of cost, response rate, revenue, and profit. No fluff, no email gate, no "request a demo."</p>
+    <div class="hero-meta">
+      <span class="pill">📬 Postcards · letters · flyers</span>
+      <span class="pill">📊 Real <b>DMA benchmarks</b></span>
+      <span class="pill">⚡ 60-second estimate</span>
+    </div>
+  </section>
+
+  <div class="grid">
+    <!-- INPUTS -->
+    <div class="card">
+      <h2>Campaign details</h2>
+      <div class="sub">Conservative defaults are pre-filled. Override anything you know.</div>
+
+      <div class="field">
+        <label>Mail piece <span class="hint">affects unit cost</span></label>
+        <div class="toggle-row" id="piece-toggle">
+          <button data-piece="postcard" class="active">Postcard 4×6</button>
+          <button data-piece="postcard-large">Postcard 6×9</button>
+          <button data-piece="letter">Letter</button>
+          <button data-piece="flyer">Flyer 8.5×11</button>
+        </div>
+        <div class="help-detail" id="piece-help"></div>
+      </div>
+
+      <div class="field">
+        <label>Quantity mailed <span class="hint">how many pieces</span></label>
+        <input type="number" id="qty" min="100" step="100" value="2000" />
+      </div>
+
+      <div class="field">
+        <label>Cost per piece <span class="hint">print + postage all-in</span></label>
+        <div class="input-prefix">
+          <span class="pfx">$</span>
+          <input type="number" id="cpp" min="0" step="0.01" value="0.75" />
+        </div>
+        <div class="help-detail">USPS EDDM rate is ~$0.21 postage. Add printing for total.</div>
+      </div>
+
+      <div class="field">
+        <label>Expected response rate <span class="hint">DMA avg: 4.4% house, 0.9% prospect</span></label>
+        <div class="input-prefix">
+          <span class="pfx" style="left:auto;right:12px;left:unset;transform:translateY(-50%);">%</span>
+          <input type="number" id="rr" min="0" step="0.1" value="1.5" style="padding-right:28px;padding-left:13px;" />
+        </div>
+        <div class="help-detail">Use 0.5–1% for cold lists, 2–5% for warm/house lists.</div>
+      </div>
+
+      <div class="field">
+        <label>Conversion rate (responders → buyers) <span class="hint">how many actually purchase</span></label>
+        <div class="input-prefix">
+          <span class="pfx" style="left:auto;right:12px;left:unset;transform:translateY(-50%);">%</span>
+          <input type="number" id="conv" min="0" max="100" step="1" value="40" style="padding-right:28px;padding-left:13px;" />
+        </div>
+        <div class="help-detail">For a strong offer + good follow-up, 30–60% is realistic.</div>
+      </div>
+
+      <div class="field">
+        <label>Average sale value <span class="hint">revenue per converted customer</span></label>
+        <div class="input-prefix">
+          <span class="pfx">$</span>
+          <input type="number" id="avgsale" min="0" step="1" value="150" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Gross margin <span class="hint">profit % per sale, after cost of goods</span></label>
+        <div class="input-prefix">
+          <span class="pfx" style="left:auto;right:12px;left:unset;transform:translateY(-50%);">%</span>
+          <input type="number" id="margin" min="0" max="100" step="1" value="50" style="padding-right:28px;padding-left:13px;" />
+        </div>
+        <div class="help-detail">Services: 60–80%. Retail/food: 30–55%.</div>
+      </div>
+
+      <div class="field">
+        <label>Lifetime value multiplier <span class="hint">repeat business factor</span></label>
+        <input type="number" id="ltv" min="1" step="0.1" value="1.5" />
+        <div class="help-detail">1 = one-time sale. 2 = average customer buys twice. Be honest.</div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="reset">Reset to defaults</button>
+        <button class="btn" id="copy-link">📋 Copy shareable link</button>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div>
+      <div class="card" id="results">
+        <h2>Your projection</h2>
+        <div class="sub" id="result-summary">Postcard campaign · 2,000 mailed · 1.5% response</div>
+
+        <div class="kpi-grid">
+          <div class="kpi hero-kpi">
+            <div class="label">Estimated ROI</div>
+            <div class="value" id="kpi-roi">—</div>
+            <div class="delta" id="kpi-roi-detail">—</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Total campaign cost</div>
+            <div class="value" id="kpi-cost">—</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Projected revenue</div>
+            <div class="value" id="kpi-rev">—</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Net profit</div>
+            <div class="value" id="kpi-profit">—</div>
+            <div class="delta" id="kpi-profit-detail">—</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Cost per acquired customer</div>
+            <div class="value" id="kpi-cac">—</div>
+            <div class="delta" id="kpi-cac-detail">—</div>
+          </div>
+        </div>
+
+        <div class="breakdown">
+          <h3>How we got there</h3>
+          <table id="breakdown-table">
+            <tr><td>Pieces mailed</td><td id="bd-qty">—</td></tr>
+            <tr><td>Responders (response rate × qty)</td><td id="bd-resp">—</td></tr>
+            <tr><td>Buyers (conversion × responders)</td><td id="bd-buy">—</td></tr>
+            <tr><td>Revenue (buyers × avg sale × LTV)</td><td id="bd-rev">—</td></tr>
+            <tr><td>Gross profit (revenue × margin)</td><td id="bd-gp">—</td></tr>
+            <tr><td>− Campaign cost (qty × cost per piece)</td><td id="bd-cc">—</td></tr>
+            <tr><td>Net profit</td><td id="bd-np">—</td></tr>
+          </table>
+        </div>
+
+        <div class="insight" id="insight">—</div>
+
+        <div class="actions">
+          <button class="btn primary" id="dl-pdf">⬇ Download summary (.pdf)</button>
+          <button class="btn" id="dl-csv">⬇ CSV</button>
+        </div>
+      </div>
+
+      <!-- Lead capture, soft -->
+      <div class="lead" id="lead-card">
+        <h3>📬 Ready to actually run a campaign?</h3>
+        <p>Inspired Design handles the print + mail for small businesses in Southern California. Get a real, custom quote for your campaign — including design, list, and EDDM routing — within 24 hours.</p>
+        <form id="lead-form" autocomplete="off">
+          <input type="text" placeholder="Your name" id="lead-name" required />
+          <input type="email" placeholder="you@business.com" id="lead-email" required />
+          <button type="submit">Get my custom quote →</button>
+        </form>
+        <div class="ok" id="lead-ok" style="display:none;">✅ Got it — Jake will reach out personally within one business day.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ for SEO -->
+  <section class="faq">
+    <h2>FAQ — Direct mail ROI, explained</h2>
+    <details>
+      <summary>What's a "good" response rate for direct mail?</summary>
+      <p>The DMA's most recent multi-year average is around <b>4.4% for house lists</b> (people who already know you) and <b>0.9% for cold prospect lists</b>. For most small-business campaigns to a targeted local list, plan on 1–2% as a realistic baseline. Anything above 3% is excellent.</p>
+    </details>
+    <details>
+      <summary>How much does direct mail actually cost?</summary>
+      <p>For USPS Every Door Direct Mail (EDDM), postage alone is roughly <b>$0.21 per piece</b>. Add printing — postcards run $0.15–$0.40 each depending on size and quantity — for an all-in cost of around $0.40–$0.80 per piece. Letters and flyers are higher. The calculator defaults to $0.75 to give you a conservative number.</p>
+    </details>
+    <details>
+      <summary>Why is my projected ROI negative?</summary>
+      <p>The most common culprits are <b>(1) a too-cold list</b>, <b>(2) low average sale value</b>, or <b>(3) no real LTV</b>. Direct mail rarely pays off on a one-and-done $20 sale. It works best for businesses with $100+ tickets, repeat customers, or service offerings where one mailed lead converts into months of work.</p>
+    </details>
+    <details>
+      <summary>What's the difference between response rate and conversion rate?</summary>
+      <p><b>Response rate</b> is the percentage of mailed pieces that generate any kind of inbound action — calls, web visits, walk-ins. <b>Conversion rate</b> is how many of those responders actually turn into paying customers. A 2% response with a 40% conversion is way better than a 5% response that doesn't close.</p>
+    </details>
+    <details>
+      <summary>What is EDDM?</summary>
+      <p>Every Door Direct Mail is a USPS program that lets you mail a flyer or postcard to every address on a chosen postal route without buying a mailing list. It's the cheapest way for a local small business to blanket a neighborhood. Ideal for restaurants, salons, contractors, and seasonal services.</p>
+    </details>
+    <details>
+      <summary>Is this calculator accurate?</summary>
+      <p>It uses the standard direct-mail unit economics model used in the industry — pieces × response × conversion × ticket × margin − cost. The numbers are only as good as your inputs, but the math is the same one a marketing agency would use. For a refined estimate tailored to your actual offer, list, and market, request a quote and we'll model it together.</p>
+    </details>
+  </section>
+
+  <footer>
+    <div>MailROI · A free tool from <a href="https://nsprd.com" target="_blank" rel="noopener">Inspired Design</a></div>
+    <div class="built-by">Built in Cathedral City, CA · Print, mail, and design for small business since 2008.</div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  // Default cost per piece by mail type (all-in: print + postage rough estimate)
+  const PIECE_PRESETS = {
+    'postcard':       { name: 'Postcard 4×6',  cpp: 0.55, help: 'Cheapest format. ~$0.21 postage + ~$0.20–0.35 print.' },
+    'postcard-large': { name: 'Postcard 6×9',  cpp: 0.75, help: 'More visible in the mailbox. ~$0.32 postage + print.' },
+    'letter':         { name: 'Letter',         cpp: 0.95, help: 'Personal feel, but more expensive postage (~$0.55 first-class).' },
+    'flyer':          { name: 'Flyer 8.5×11',   cpp: 1.10, help: 'Full-size flyer in envelope. Best for high-ticket services.' }
+  };
+
+  const $ = id => document.getElementById(id);
+  const fmt$ = n => '$' + Math.round(n).toLocaleString('en-US');
+  const fmt$2 = n => '$' + (Math.round(n*100)/100).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+  const fmtN = n => Math.round(n).toLocaleString('en-US');
+  const fmtPct = n => (Math.round(n*10)/10).toFixed(1) + '%';
+
+  let currentPiece = 'postcard';
+
+  // Piece toggle
+  document.querySelectorAll('#piece-toggle button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#piece-toggle button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentPiece = btn.dataset.piece;
+      const preset = PIECE_PRESETS[currentPiece];
+      $('cpp').value = preset.cpp;
+      $('piece-help').textContent = preset.help;
+      calc();
+    });
+  });
+  $('piece-help').textContent = PIECE_PRESETS[currentPiece].help;
+
+  // Inputs
+  const inputs = ['qty','cpp','rr','conv','avgsale','margin','ltv'];
+  inputs.forEach(id => {
+    $(id).addEventListener('input', calc);
+    $(id).addEventListener('change', calc);
+  });
+
+  // Reset
+  $('reset').addEventListener('click', () => {
+    $('qty').value = 2000;
+    $('cpp').value = 0.75;
+    $('rr').value = 1.5;
+    $('conv').value = 40;
+    $('avgsale').value = 150;
+    $('margin').value = 50;
+    $('ltv').value = 1.5;
+    document.querySelectorAll('#piece-toggle button').forEach(b => b.classList.remove('active'));
+    document.querySelector('#piece-toggle button[data-piece="postcard"]').classList.add('active');
+    currentPiece = 'postcard';
+    $('piece-help').textContent = PIECE_PRESETS['postcard'].help;
+    calc();
+  });
+
+  // Read URL params
+  function loadFromHash(){
+    const p = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    if (!p.toString()) return;
+    if (p.get('piece') && PIECE_PRESETS[p.get('piece')]) {
+      currentPiece = p.get('piece');
+      document.querySelectorAll('#piece-toggle button').forEach(b => b.classList.toggle('active', b.dataset.piece === currentPiece));
+      $('piece-help').textContent = PIECE_PRESETS[currentPiece].help;
+    }
+    inputs.forEach(id => { if (p.get(id) !== null) $(id).value = p.get(id); });
+  }
+  loadFromHash();
+
+  // Share link
+  $('copy-link').addEventListener('click', () => {
+    const params = new URLSearchParams();
+    params.set('piece', currentPiece);
+    inputs.forEach(id => params.set(id, $(id).value));
+    const url = location.origin + location.pathname + '#' + params.toString();
+    navigator.clipboard.writeText(url).then(() => {
+      const orig = $('copy-link').textContent;
+      $('copy-link').textContent = '✅ Link copied';
+      setTimeout(() => $('copy-link').textContent = orig, 1800);
+    }).catch(() => {
+      prompt('Copy this link:', url);
+    });
+  });
+
+  // Main calculation
+  function readNum(id, fallback){
+    const v = parseFloat($(id).value);
+    return (isNaN(v) || v < 0) ? fallback : v;
+  }
+
+  function calc(){
+    const qty = Math.max(0, readNum('qty', 0));
+    const cpp = readNum('cpp', 0);
+    const rr = readNum('rr', 0) / 100;
+    const conv = readNum('conv', 0) / 100;
+    const avg = readNum('avgsale', 0);
+    const margin = readNum('margin', 0) / 100;
+    const ltv = Math.max(1, readNum('ltv', 1));
+
+    const responders = qty * rr;
+    const buyers = responders * conv;
+    const revenue = buyers * avg * ltv;
+    const gp = revenue * margin;
+    const cost = qty * cpp;
+    const net = gp - cost;
+    const roi = cost > 0 ? (net / cost) * 100 : 0;
+    const cac = buyers > 0 ? cost / buyers : 0;
+
+    // Summary line
+    $('result-summary').textContent =
+      `${PIECE_PRESETS[currentPiece].name} · ${fmtN(qty)} mailed · ${fmtPct(rr*100)} response · ${fmtPct(conv*100)} convert`;
+
+    // Hero ROI
+    const roiEl = $('kpi-roi');
+    roiEl.textContent = (isFinite(roi) ? (roi >= 0 ? '+' : '') + Math.round(roi).toLocaleString('en-US') + '%' : '—');
+    roiEl.classList.toggle('good', roi > 0);
+    roiEl.classList.toggle('bad', roi < 0);
+
+    let roiDetail;
+    if (cost === 0) roiDetail = 'Add a cost per piece to see ROI.';
+    else if (roi >= 200) roiDetail = `Every $1 spent returns ${(net/cost + 1).toFixed(2)}× back.`;
+    else if (roi >= 0) roiDetail = `You make ${fmt$2((net/cost))} of profit per $1 spent.`;
+    else roiDetail = `You lose ${fmt$2(Math.abs(net/cost))} for every $1 spent.`;
+    $('kpi-roi-detail').textContent = roiDetail;
+
+    $('kpi-cost').textContent = fmt$(cost);
+    $('kpi-rev').textContent = fmt$(revenue);
+
+    const profEl = $('kpi-profit');
+    profEl.textContent = (net >= 0 ? '+' : '−') + fmt$(Math.abs(net)).replace('$','$');
+    profEl.classList.toggle('good', net > 0);
+    profEl.classList.toggle('bad', net < 0);
+    $('kpi-profit-detail').textContent = net >= 0 ? `${fmtN(buyers)} new customers projected` : 'Campaign would lose money as configured';
+
+    $('kpi-cac').textContent = (cac > 0 && isFinite(cac)) ? fmt$2(cac) : '—';
+    $('kpi-cac-detail').textContent =
+      (cac > 0 && isFinite(cac))
+        ? (cac < avg * margin ? '✅ Lower than your per-customer gross profit' : '⚠️ Higher than the profit each customer brings in')
+        : 'Need at least 1 projected buyer';
+
+    // Breakdown
+    $('bd-qty').textContent = fmtN(qty);
+    $('bd-resp').textContent = fmtN(responders);
+    $('bd-buy').textContent = fmtN(buyers);
+    $('bd-rev').textContent = fmt$(revenue);
+    $('bd-gp').textContent = fmt$(gp);
+    $('bd-cc').textContent = '− ' + fmt$(cost);
+    $('bd-np').textContent = (net >= 0 ? '' : '− ') + fmt$(Math.abs(net));
+
+    // Insight
+    const ins = $('insight');
+    ins.classList.remove('good','bad','warn');
+    let msg = '';
+    if (qty === 0 || cpp === 0) {
+      msg = 'Enter a quantity and cost per piece to see your real numbers.';
+      ins.classList.add('warn');
+    } else if (rr * 100 > 8) {
+      msg = `<b>Response rate looks optimistic.</b> Even the best house-list campaigns rarely beat 8%. Drop to 2–4% to stress-test.`;
+      ins.classList.add('warn');
+    } else if (net > cost * 2) {
+      msg = `<b>This pencils out very well.</b> Net profit of ${fmt$(net)} on ${fmt$(cost)} spend — an ROI most channels would envy. The biggest risk is your response rate assumption; pilot at half the volume first.`;
+      ins.classList.add('good');
+    } else if (net > 0) {
+      msg = `<b>This pencils out.</b> Profitable, but margin is thin. Squeeze it by either (a) raising average sale, (b) tightening your list, or (c) sending a second-touch follow-up to lift conversion.`;
+      ins.classList.add('good');
+    } else if (avg * margin < 30) {
+      msg = `<b>Your unit economics are the bottleneck.</b> With a ${fmt$(avg*margin)} gross profit per customer, you'd need an unrealistic response rate to make direct mail work. Consider bundling, upselling, or running this for a higher-ticket offer.`;
+      ins.classList.add('bad');
+    } else if (rr * 100 < 0.5) {
+      msg = `<b>Your response assumption may be too low.</b> Even cold lists usually pull 0.5–1%. If your offer is strong and your list is targeted, 1.5–2% is reasonable.`;
+      ins.classList.add('warn');
+    } else {
+      msg = `<b>This loses money as configured.</b> The fastest fixes: raise your average sale (bundle / upsell), tighten the list (target ZIPs with the right income/age), or test a postcard instead of a letter to cut costs.`;
+      ins.classList.add('bad');
+    }
+    ins.innerHTML = msg;
+  }
+
+  calc();
+
+  // CSV export
+  $('dl-csv').addEventListener('click', () => {
+    const rows = [
+      ['Metric','Value'],
+      ['Mail piece', PIECE_PRESETS[currentPiece].name],
+      ['Pieces mailed', $('qty').value],
+      ['Cost per piece', '$' + $('cpp').value],
+      ['Response rate', $('rr').value + '%'],
+      ['Conversion rate', $('conv').value + '%'],
+      ['Average sale value', '$' + $('avgsale').value],
+      ['Gross margin', $('margin').value + '%'],
+      ['LTV multiplier', $('ltv').value],
+      ['—','—'],
+      ['Total cost', $('kpi-cost').textContent],
+      ['Projected revenue', $('kpi-rev').textContent],
+      ['Net profit', $('kpi-profit').textContent],
+      ['Estimated ROI', $('kpi-roi').textContent],
+      ['Cost per customer', $('kpi-cac').textContent],
+    ];
+    const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], {type:'text/csv'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'mailroi-projection.csv';
+    a.click();
+  });
+
+  // PDF-ish export (uses print dialog for true PDF; here we open a printable view)
+  $('dl-pdf').addEventListener('click', () => {
+    const win = window.open('', '_blank');
+    if (!win) { alert('Allow popups to download the summary.'); return; }
+    const summary = $('result-summary').textContent;
+    const today = new Date().toLocaleDateString('en-US', {year:'numeric', month:'long', day:'numeric'});
+    win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>MailROI summary</title>
+      <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; padding: 40px; color:#222; max-width:720px; margin:auto; }
+        h1 { font-size: 24px; margin: 0 0 4px; }
+        .meta { color:#666; font-size: 13px; margin-bottom: 28px; }
+        .row { display:flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; font-size: 15px; }
+        .row b { color:#222; }
+        .hero { background:#fff5ee; border-left:4px solid #ff6b35; padding: 16px 20px; margin: 22px 0; }
+        .hero .label { font-size: 12px; text-transform: uppercase; color:#a05a30; letter-spacing:.06em; }
+        .hero .v { font-size: 26px; font-weight: 800; margin-top: 4px; }
+        footer { margin-top: 30px; font-size:12px; color:#888; border-top:1px solid #eee; padding-top:12px; }
+        @media print { body { padding: 20px; } }
+      </style></head><body>
+      <h1>MailROI Campaign Projection</h1>
+      <div class="meta">${summary} · Generated ${today}</div>
+      <div class="hero">
+        <div class="label">Estimated ROI</div>
+        <div class="v">${$('kpi-roi').textContent}</div>
+        <div style="margin-top:6px; font-size:13px; color:#a05a30;">${$('kpi-roi-detail').textContent}</div>
+      </div>
+      <div class="row"><span>Total campaign cost</span><b>${$('kpi-cost').textContent}</b></div>
+      <div class="row"><span>Projected revenue</span><b>${$('kpi-rev').textContent}</b></div>
+      <div class="row"><span>Net profit</span><b>${$('kpi-profit').textContent}</b></div>
+      <div class="row"><span>Cost per acquired customer</span><b>${$('kpi-cac').textContent}</b></div>
+      <h3 style="margin-top: 28px;">Inputs</h3>
+      <div class="row"><span>Mail piece</span><b>${PIECE_PRESETS[currentPiece].name}</b></div>
+      <div class="row"><span>Quantity</span><b>${$('qty').value}</b></div>
+      <div class="row"><span>Cost per piece</span><b>$${$('cpp').value}</b></div>
+      <div class="row"><span>Response rate</span><b>${$('rr').value}%</b></div>
+      <div class="row"><span>Conversion rate</span><b>${$('conv').value}%</b></div>
+      <div class="row"><span>Average sale value</span><b>$${$('avgsale').value}</b></div>
+      <div class="row"><span>Gross margin</span><b>${$('margin').value}%</b></div>
+      <div class="row"><span>LTV multiplier</span><b>${$('ltv').value}</b></div>
+      <footer>Built with MailROI by Inspired Design · nsprd.com · Use ⌘P / Ctrl+P to save as PDF.</footer>
+      <script>setTimeout(() => window.print(), 350);<\/script>
+      </body></html>`);
+    win.document.close();
+  });
+
+  // Lead form (no backend yet — stores locally + tells user Jake will follow up)
+  $('lead-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = $('lead-name').value.trim();
+    const email = $('lead-email').value.trim();
+    if (!name || !email) return;
+    const lead = {
+      name, email,
+      submittedAt: new Date().toISOString(),
+      projection: {
+        piece: PIECE_PRESETS[currentPiece].name,
+        qty: $('qty').value,
+        cpp: $('cpp').value,
+        rr: $('rr').value,
+        conv: $('conv').value,
+        avgsale: $('avgsale').value,
+        margin: $('margin').value,
+        ltv: $('ltv').value,
+        cost: $('kpi-cost').textContent,
+        revenue: $('kpi-rev').textContent,
+        profit: $('kpi-profit').textContent,
+        roi: $('kpi-roi').textContent
+      }
+    };
+    // Persist locally — production hook would POST to nsprd.com endpoint
+    try {
+      const list = JSON.parse(localStorage.getItem('mailroi-leads') || '[]');
+      list.push(lead);
+      localStorage.setItem('mailroi-leads', JSON.stringify(list));
+    } catch(_) {}
+    $('lead-form').style.display = 'none';
+    $('lead-ok').style.display = 'block';
+    // Also try mailto fallback so the user can actually send if they want
+    setTimeout(() => {
+      const subject = encodeURIComponent('Direct mail quote — MailROI projection');
+      const body = encodeURIComponent(
+`Hi Jake,
+
+I just used the MailROI calculator and would like a custom quote.
+
+Name: ${name}
+Email: ${email}
+
+Projection:
+- ${PIECE_PRESETS[currentPiece].name}
+- Quantity: ${$('qty').value}
+- Cost per piece: $${$('cpp').value}
+- Response rate: ${$('rr').value}%
+- Conversion: ${$('conv').value}%
+- Avg sale: $${$('avgsale').value}
+- Margin: ${$('margin').value}%
+- LTV: ${$('ltv').value}
+
+Estimated:
+- Cost: ${$('kpi-cost').textContent}
+- Revenue: ${$('kpi-rev').textContent}
+- Profit: ${$('kpi-profit').textContent}
+- ROI: ${$('kpi-roi').textContent}
+
+Thanks!`
+      );
+      window.location.href = `mailto:hello@nsprd.com?subject=${subject}&body=${body}`;
+    }, 600);
+  });
+
+})();
+</script>
+</body>
+</html>
